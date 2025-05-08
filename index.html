@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metrics Dashboard</title>
+    <link rel="stylesheet" href="src/styles.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <h1>Metrics Dashboard</h1>
+        <metrics-filter></metrics-filter>
+
+        <div class="metrics-cards">
+            <metrics-card 
+                data-metric="views"
+                title="Total Views" 
+                value="0">
+            </metrics-card>
+            <metrics-card 
+                data-metric="duration"
+                title="Average Duration" 
+                value="0" 
+                unit="s">
+            </metrics-card>
+        </div>
+
+        <div class="metrics-tables">
+            <section>
+                <h2>Referrers</h2>
+                <metrics-table id="referrers-table"></metrics-table>
+            </section>
+
+            <section>
+                <h2>Traffic Sources</h2>
+                <metrics-table id="sources-table"></metrics-table>
+            </section>
+
+            <section>
+                <h2>Events</h2>
+                <metrics-table id="events-table"></metrics-table>
+            </section>
+        </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
