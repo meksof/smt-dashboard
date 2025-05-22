@@ -7,7 +7,7 @@ export class MetricsCard extends HTMLElement {
         this.render();
     }
 
-    attributeChangedCallback(oldValue: string, newValue: string) {
+    attributeChangedCallback(_: string, oldValue: string, newValue: string) {
         if (oldValue !== newValue) {
             this.render();
         }

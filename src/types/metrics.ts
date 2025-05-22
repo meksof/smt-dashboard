@@ -21,5 +21,3 @@ export interface EventItem {
     value: string;
     count: number;
 }
-
-export type TimeRange = 'today' | 'week' | 'month' | 'year' | 'custom';

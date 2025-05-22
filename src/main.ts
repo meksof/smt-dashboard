@@ -1,51 +1,54 @@
-import './components/MetricsFilter';
+import './components/MetricsFilter/MetricsFilter';
 import './components/MetricsCard';
 import './components/MetricsTable';
-import { MetricsService } from './services/metricsService';
+import { DateService } from './services/date.service';
 import type { ReferrerItem, SourceItem, EventItem } from './types/metrics';
+import type { TimeInterval } from './types/time';
+import { MetricsDataService } from './services/MetricsDataService';
 
 class Dashboard {
-    private metricsService: MetricsService;
+    private metricsDataService: MetricsDataService;
+    private dateService: DateService;
 
     constructor() {
-        this.metricsService = new MetricsService();
+        this.metricsDataService = new MetricsDataService();
+        this.dateService = new DateService();
         this.setupEventListeners();
-        this.loadInitialData();
+        this.loadMetrics(this.dateService.timeInterval);
     }
 
-    private setupEventListeners() {
-        const filter = document.querySelector('metrics-filter');
-        filter?.addEventListener('filter-changed', async (event: Event) => {
-            const customEvent = event as CustomEvent;
-            const { startDate, endDate } = customEvent.detail;
-            await this.loadMetrics(startDate, endDate);
+    private setupEventListeners(): void {
+        // Listen for metrics-loaded events
+        window.addEventListener('metrics-loaded', (event: Event) => {
+            if (event instanceof CustomEvent) {
+                this.handleMetricsLoaded(event);
+            }
+        });
+
+        // Listen for metrics-error events
+        window.addEventListener('metrics-error', (event: Event) => {
+            if (event instanceof CustomEvent) {
+                this.handleMetricsError(event);
+            }
         });
     }
 
-    private async loadInitialData() {
-        const now = new Date();
-        const startDate = new Date(now.setMonth(now.getMonth() - 1)).toISOString().split('T')[0];
-        const endDate = new Date().toISOString().split('T')[0];
-        await this.loadMetrics(startDate, endDate);
-    }
-
-    private async loadMetrics(startDate: string, endDate: string) {
+    private async loadMetrics(timeInterval: TimeInterval): Promise<void> {
         try {
-            const [views, duration, referrers, sources, events] = await Promise.all([
-                this.metricsService.getTotalViews(startDate, endDate),
-                this.metricsService.getAverageDuration(startDate, endDate),
-                this.metricsService.getReferrers(startDate, endDate),
-                this.metricsService.getSources(startDate, endDate),
-                this.metricsService.getEvents(startDate, endDate)
-            ]);
-
-            this.updateCards(views.count, Math.round(duration.avgDuration));
-            this.updateTables(referrers, sources, events);
+            const timeIntervalAsStrings = DateService.TimeIntervalToString(timeInterval);
+            const data = await this.metricsDataService.loadMetricsData(timeIntervalAsStrings);
+            this.metricsDataService.dispatchMetricsEvents(data, window);
         } catch (error) {
-            console.error('Error loading metrics:', error);
+            this.metricsDataService.dispatchErrorEvent(error, window);
         }
     }
-
+    private handleMetricsLoaded(event: CustomEvent): void {
+        const { views, duration, referrers, sources, events } = event.detail;
+        // Update UI with the loaded metrics data
+        console.log('Dashboard: Metrics loaded', { views, duration, referrers, sources, events });
+        this.updateTables(referrers, sources, events);
+        this.updateCards(views.count, duration.avgDuration);
+    }
     private updateCards(views: number, avgDuration: number) {
         const viewsCard = document.querySelector('metrics-card[data-metric="views"]');
         const durationCard = document.querySelector('metrics-card[data-metric="duration"]');
@@ -75,9 +78,13 @@ class Dashboard {
             table.data = data;
         }
     }
+
+    private handleMetricsError(_event: CustomEvent) {
+        throw new Error('Method not implemented')
+    }
 }
 
-// Initialize dashboard when DOM is loaded
+// Bootstrap the application
 document.addEventListener('DOMContentLoaded', () => {
     new Dashboard();
 });
