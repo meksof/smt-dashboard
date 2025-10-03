@@ -11,16 +11,14 @@ export abstract class BaseCustomElement extends HTMLElement {
      * Called when the element is connected to the DOM
      */
     connectedCallback(): void {
-        console.log(`${this.constructor.name} connected`);
         this.render();
     }
 
     /**
      * Called when an observed attribute changes
      */
-    attributeChangedCallback(name: string, oldValue: string, newValue: string): void {
-        console.log(`${this.constructor.name} attribute changed:`, { name, oldValue, newValue });
-        this.render();
+    attributeChangedCallback(): void {
+        this.render(); // Todo: Optimize to only re-render what is necessary
     }
 
     /**

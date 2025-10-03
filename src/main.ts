@@ -1,12 +1,16 @@
+import './_styles.css';
+import './components/Dashboard/Dashboard';
 import './components/MetricsFilter/MetricsFilter';
-import './components/MetricsCard';
-import './components/MetricsTable';
+import './components/MetricsCard/MetricsCard';
+import './components/MetricsTable/MetricsTable';
 import { DateService } from './services/date.service';
 import type { ReferrerItem, SourceItem, EventItem } from './types/metrics';
 import type { TimeInterval } from './types/time';
 import { MetricsDataService } from './services/MetricsDataService';
+import type { MetricsTable } from './components/MetricsTable/MetricsTable';
+import type { MetricsCard } from './components/MetricsCard/MetricsCard';
 
-class Dashboard {
+class Main {
     private metricsDataService: MetricsDataService;
     private dateService: DateService;
 
@@ -44,14 +48,13 @@ class Dashboard {
     }
     private handleMetricsLoaded(event: CustomEvent): void {
         const { views, duration, referrers, sources, events } = event.detail;
-        // Update UI with the loaded metrics data
-        console.log('Dashboard: Metrics loaded', { views, duration, referrers, sources, events });
         this.updateTables(referrers, sources, events);
-        this.updateCards(views.count, duration.avgDuration);
+        this.updateCards(views.totalViews, duration.averageDuration);
     }
     private updateCards(views: number, avgDuration: number) {
-        const viewsCard = document.querySelector('metrics-card[data-metric="views"]');
-        const durationCard = document.querySelector('metrics-card[data-metric="duration"]');
+        const appRoot = document.querySelector('app-root') as HTMLElement | null;
+        const viewsCard = appRoot?.shadowRoot?.querySelector('metrics-card[data-metric="views"]') as MetricsCard;
+        const durationCard = appRoot?.shadowRoot?.querySelector('metrics-card[data-metric="duration"]') as MetricsCard;
 
         if (viewsCard) {
             viewsCard.setAttribute('value', views.toString());
@@ -67,12 +70,14 @@ class Dashboard {
         events: EventItem[]
     ) {
         this.updateTable('referrers-table', referrers, ['referrer', 'count']);
-        this.updateTable('sources-table', sources, ['utm_source', 'count']);
+        this.updateTable('sources-table', sources, ['utmSource', 'count']);
         this.updateTable('events-table', events, ['type', 'value', 'count']);
     }
 
     private updateTable(id: string, data: any[], columns: string[]) {
-        const table = document.querySelector(`metrics-table#${id}`) as any;
+        const appRoot = document.querySelector('app-root') as HTMLElement | null;
+        const table = appRoot?.shadowRoot?.querySelector(`metrics-table#${id}`) as MetricsTable;
+
         if (table) {
             table.columns = columns;
             table.data = data;
@@ -86,5 +91,5 @@ class Dashboard {
 
 // Bootstrap the application
 document.addEventListener('DOMContentLoaded', () => {
-    new Dashboard();
+    new Main();
 });

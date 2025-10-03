@@ -1,11 +1,9 @@
-import { BaseCustomElement } from '../base';
+import { BaseCustomElement } from '../base/BaseCustomElement';
 import { MetricsFilterTemplate } from './MetricsFilterTemplate';
 import { MetricsDataService } from '../../services/MetricsDataService';
 import type { TimeIntervalAsStrings } from '../../types/time';
+import { MetricsFilterSheet } from './MetricsFilter.css';
 
-/**
- * Custom element for filtering metrics
- */
 export class MetricsFilter extends BaseCustomElement {
 
     constructor(
@@ -15,12 +13,13 @@ export class MetricsFilter extends BaseCustomElement {
         super();
     }
 
-    protected render(): void {
+    protected override render(): void {
         if (!this.shadowRoot) return;
 
         // Set the template
         this.shadowRoot.innerHTML = this.getTemplate();
-        
+        this.shadowRoot.adoptedStyleSheets = [MetricsFilterSheet];
+
         // Set up event listeners
         this.setupEventListeners();
     }
@@ -40,7 +39,6 @@ export class MetricsFilter extends BaseCustomElement {
 
     private async handleFilterChanged(event: CustomEvent): Promise<void> {
         const timeRange = event.detail as TimeIntervalAsStrings;
-        console.log('MetricsFilter: Filter changed, loading metrics for:', timeRange);
 
         try {
             const data = await this.metricsDataService.loadMetricsData(timeRange);

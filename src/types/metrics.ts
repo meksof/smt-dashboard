@@ -1,4 +1,12 @@
-export interface MetricsResponse {
+export interface MetricsData {
+    views: ViewsResponse;
+    duration: DurationResponse;
+    referrers: ReferrerItem[];
+    sources: SourceItem[];
+    events: EventItem[];
+}
+
+export interface ViewsResponse {
     count: number;
 }
 

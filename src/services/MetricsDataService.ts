@@ -1,13 +1,6 @@
 import { MetricsService } from './metricsService';
 import type { TimeIntervalAsStrings } from '../types/time';
-
-export interface MetricsData {
-    views: any;
-    duration: any;
-    referrers: any[];
-    sources: any[];
-    events: any[];
-}
+import type { MetricsData } from '../types/metrics';
 
 /**
  * Service for loading and managing metrics data
@@ -19,8 +12,6 @@ export class MetricsDataService {
      * Load all metrics data for a given time range
      */
     async loadMetricsData(timeRange: TimeIntervalAsStrings): Promise<MetricsData> {
-        console.log('Loading metrics data for:', timeRange);
-        
         try {
             const [views, duration, referrers, sources, events] = await Promise.all([
                 this.metricsService.getTotalViews(timeRange),
@@ -38,7 +29,6 @@ export class MetricsDataService {
                 events
             };
         } catch (error) {
-            console.error('Error loading metrics data:', error);
             throw error;
         }
     }
@@ -47,14 +37,12 @@ export class MetricsDataService {
      * Dispatch metrics data events
      */
     dispatchMetricsEvents(data: MetricsData, target: EventTarget): void {
-        // Dispatch success event
         const successEvent = new CustomEvent('metrics-loaded', {
             detail: data,
             bubbles: true,
             composed: true
         });
         target.dispatchEvent(successEvent);
-        console.log('Metrics data loaded successfully');
     }
 
     /**
@@ -67,6 +55,5 @@ export class MetricsDataService {
             composed: true
         });
         target.dispatchEvent(errorEvent);
-        console.error('Error loading metrics data:', error);
     }
 } 

@@ -1,10 +1,10 @@
-import type { MetricsResponse, DurationResponse, ReferrerItem, SourceItem, EventItem } from '../types/metrics';
+import type { ViewsResponse, DurationResponse, ReferrerItem, SourceItem, EventItem } from '../types/metrics';
 import type { TimeIntervalAsStrings } from '../types/time';
 
 const BASE_URL = 'http://localhost:3000';  // Backend server URL
 
 export class MetricsService {
-    async getTotalViews(t: TimeIntervalAsStrings): Promise<MetricsResponse> {
+    async getTotalViews(t: TimeIntervalAsStrings): Promise<ViewsResponse> {
         const response = await fetch(`${BASE_URL}/metrics/views?startDate=${t.startDate}&endDate=${t.endDate}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
@@ -13,7 +13,7 @@ export class MetricsService {
     }
 
     async getAverageDuration(t: TimeIntervalAsStrings): Promise<DurationResponse> {
-        const response = await fetch(`${BASE_URL}/metrics/sessions?startDate=${t.startDate}&endDate=${t.endDate}`);
+        const response = await fetch(`${BASE_URL}/metrics/sessions/average?startDate=${t.startDate}&endDate=${t.endDate}`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }

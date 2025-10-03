@@ -9,5 +9,9 @@ export default defineConfig({
   },
   resolve: {
     extensions: ['.ts', '.js']
+  },
+  css: {
+    modules: false,
+    devSourcemap: true
   }
 });

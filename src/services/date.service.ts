@@ -1,4 +1,5 @@
 import type { TimeInterval, TimeIntervalAsStrings, TimeRange } from "../types/time";
+import { BehaviorSubject } from 'rxjs';
 
 export class DateService {
     private now = new Date();
@@ -7,9 +8,11 @@ export class DateService {
         startDate: new Date(new Date().setDate(this.now.getDate() - 7)),
         endDate: this.now
     };
+    public timeInterval$ = new BehaviorSubject<TimeInterval>(this._timeInterval);
 
     set timeInterval(value: TimeInterval) {
         this._timeInterval = value;
+        this.timeInterval$.next(value);
     }
 
     get timeInterval(): TimeInterval {
@@ -53,4 +56,7 @@ export class DateService {
         }
     }
 }
+
+// Shared singleton instance
+export const dateService = new DateService();
 
